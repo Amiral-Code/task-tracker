@@ -1,0 +1,11 @@
+# Compiled output
+out/
+*.class
+
+# Runtime data
+tasks.json
+
+# IDE
+.idea/
+*.iml
+.vscode/
