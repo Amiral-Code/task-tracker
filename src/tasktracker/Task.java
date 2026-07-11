@@ -3,16 +3,14 @@ package tasktracker;
 import java.time.LocalDateTime;
 
 /**
- * A single task. Mutable, because its description, status, and updatedAt change over its life.
- *
- * TODO (stretch): refactor this class into a Java record.
+ * A single task. Immutable: "changing" a task produces a new instance via the with* methods.
  */
-public class Task {
-    private final int id;
-    private String description;
-    private TaskStatus status;
-    private final LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
+record Task(int id,
+        String description,
+        TaskStatus status,
+        LocalDateTime createdAt,
+        LocalDateTime updatedAt) {
+
 
     public Task(int id, String description, TaskStatus status,
                 LocalDateTime createdAt, LocalDateTime updatedAt) {
@@ -23,37 +21,19 @@ public class Task {
         this.updatedAt = updatedAt;
     }
 
-    public int getId() {
-        return id;
+
+    public Task withDescription(String description) {
+        return new Task(id(), description, status(), createdAt(), updatedAt());
     }
 
-    public String getDescription() {
-        return description;
+    public Task withStatus(TaskStatus status) {
+        return new Task(id(), description(), status, createdAt(), updatedAt());
     }
 
-    public TaskStatus getStatus() {
-        return status;
+    public Task withUpdatedAt(LocalDateTime now) {
+        return new Task(id(), description(), status(), createdAt(), now);
     }
 
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public LocalDateTime getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public void setStatus(TaskStatus status) {
-        this.status = status;
-    }
-
-    public void setUpdatedAt(LocalDateTime updatedAt) {
-        this.updatedAt = updatedAt;
-    }
 
     @Override
     public String toString() {

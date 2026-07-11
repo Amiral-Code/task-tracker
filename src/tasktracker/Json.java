@@ -27,11 +27,11 @@ public final class Json {
         for (int i = 0; i < tasks.size(); i++) {
             Task t = tasks.get(i);
             sb.append("  {")
-              .append("\"id\":").append(t.getId()).append(",")
-              .append("\"description\":").append(quote(t.getDescription())).append(",")
-              .append("\"status\":").append(quote(t.getStatus().label())).append(",")
-              .append("\"createdAt\":").append(quote(t.getCreatedAt().toString())).append(",")
-              .append("\"updatedAt\":").append(quote(t.getUpdatedAt().toString()))
+              .append("\"id\":").append(t.id()).append(",")
+              .append("\"description\":").append(quote(t.description())).append(",")
+              .append("\"status\":").append(quote(t.status().label())).append(",")
+              .append("\"createdAt\":").append(quote(t.createdAt().toString())).append(",")
+              .append("\"updatedAt\":").append(quote(t.updatedAt().toString()))
               .append("}");
             if (i < tasks.size() - 1) {
                 sb.append(",");

@@ -15,12 +15,6 @@ import java.util.List;
  *   mark-done <id>
  *   list
  *   list <todo|in-progress|done>
- *
- * DONE for you: project structure, the Task model, JSON persistence (Json + TaskRepository),
- *   and two worked commands (add, list) to copy the pattern from.
- * YOUR TURN: implement update, delete, and mark (mark-in-progress / mark-done).
- *   Every command follows the same shape: load the list, change it, save it. Use `add`
- *   as your template. The methods below throw until you implement them.
  */
 public class Main {
 
@@ -52,7 +46,7 @@ public class Main {
         }
     }
 
-    // ---------- worked example 1: add ----------
+    // ---------- add ----------
 
     private static void add(String[] args) {
         if (args.length < 2) {
@@ -69,7 +63,7 @@ public class Main {
         System.out.println("Task added successfully (ID: " + id + ")");
     }
 
-    // ---------- worked example 2: list ----------
+    // ---------- list ----------
 
     private static void list(String[] args) {
         List<Task> tasks = repo.load();
@@ -79,7 +73,7 @@ public class Main {
 
         boolean any = false;
         for (Task t : tasks) {
-            if (filter == null || t.getStatus() == filter) {
+            if (filter == null || t.status() == filter) {
                 System.out.println(t);
                 any = true;
             }
@@ -89,13 +83,8 @@ public class Main {
         }
     }
 
-    // ---------- YOUR TURN ----------
+    // ---------- update / delete / mark ----------
 
-    // TODO: update the description of the task with the given id, and set updatedAt = now.
-    //   usage: update <id> "new description"
-    //   Steps: parse id from args[1] and the new description from args[2]; load the list;
-    //   find the task with that id (throw IllegalArgumentException if none); call
-    //   setDescription(...) and setUpdatedAt(LocalDateTime.now()); save; print a confirmation.
     private static void update(String[] args) {
         if (args.length < 3) {
             throw new IllegalArgumentException("usage: update <id> \"description\"");
@@ -105,21 +94,17 @@ public class Main {
 
         List<Task> tasks = repo.load();
 
-        Task task = tasks.stream()
-                .filter(t -> t.getId() == id)
-                .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("No task found with id " + id)
-                );
+        Task task = findById(tasks, id);
         LocalDateTime now = LocalDateTime.now();
-        task.setDescription(description);
-        task.setUpdatedAt(now);
+
+        int index = tasks.indexOf(task);
+        Task updated = task.withDescription(description).withUpdatedAt(now);
+        tasks.set(index, updated);
         repo.save(tasks);
 
         System.out.println("Task updated successfully (ID: " + id + ")");
     }
 
-    // TODO: delete the task with the given id. usage: delete <id>
-    //   Hint: List has removeIf(...). Report whether anything was removed.
     private static void delete(String[] args) {
         if (args.length < 2) {
             throw new IllegalArgumentException("usage: delete <id> ");
@@ -129,19 +114,13 @@ public class Main {
 
         List<Task> tasks = repo.load();
 
-        Task task = tasks.stream()
-                .filter(t -> t.getId() == id)
-                .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("No task found with id " + id)
-                );
+        Task task = findById(tasks, id);
         tasks.remove(task);
         repo.save(tasks);
 
         System.out.println("Task deleted successfully (ID: " + id + ")");
     }
 
-    // TODO: set the status of the task with the given id to `status` and update updatedAt.
-    //   Shared by mark-in-progress and mark-done. usage: mark-done <id>
     private static void mark(String[] args, TaskStatus status) {
         if (args.length < 2) {
             throw new IllegalArgumentException("usage: mark-done <id> ");
@@ -150,14 +129,12 @@ public class Main {
 
         List<Task> tasks = repo.load();
 
-        Task task = tasks.stream()
-                .filter(t -> t.getId() == id)
-                .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("No task found with id " + id)
-                );
+        Task task = findById(tasks, id);
         LocalDateTime now = LocalDateTime.now();
-        task.setStatus(status);
-        task.setUpdatedAt(now);
+
+        int index = tasks.indexOf(task);
+        Task updated = task.withStatus(status).withUpdatedAt(now);
+        tasks.set(index, updated);
         repo.save(tasks);
 
         System.out.println("Task marked "+ status.label() + " successfully (ID: " + id + ")");
@@ -165,19 +142,25 @@ public class Main {
 
     // ---------- helpers ----------
 
-    // TODO (stretch): the same "find a task by id, or throw if it is missing" block appears
-    //   in update, delete, and mark. Extract it into a single helper and use it in all three.
+    public static Task findById(List<Task> tasks, int id ) {
+        return tasks.stream()
+                .filter(t -> t.id() == id)
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("No task found with id " + id)
+                );
+
+    }
 
     /** Next id is one more than the current maximum (1 when the list is empty). */
     private static int nextId(List<Task> tasks) {
         int max = 0;
         for (Task t : tasks) {
-            max = Math.max(max, t.getId());
+            max = Math.max(max, t.id());
         }
         return max + 1;
     }
 
-    // Handy for the TODO methods: parse an id argument with a friendly error.
+    // Parse an id argument, with a friendly error if it is missing or not a number.
     private static int parseId(String[] args) {
         if (args.length < 2) {
             throw new IllegalArgumentException("this command needs an id, e.g. " + args[0] + " 1");
